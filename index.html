@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descubra seu Perfil Financeiro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .welcome-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .profiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .profile-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .profile-card.conservador {
+            border-color: #28a745;
+        }
+
+        .profile-card.equilibrado {
+            border-color: #ffc107;
+        }
+
+        .profile-card.arrojado {
+            border-color: #dc3545;
+        }
+
+        .profile-card .emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .profile-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .profile-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+        }
+
+        .option-letter {
+            font-weight: bold;
+            color: #2196f3;
+            margin-right: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .result-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .result-description {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .result-description h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .result-description p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .recommendations {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .recommendations h4 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .recommendations ul {
+            color: #856404;
+            padding-left: 20px;
+        }
+
+        .recommendations li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            .profiles {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Descubra seu Perfil Financeiro</h1>
+            <p>Você é Conservador, Equilibrado ou Arrojado?</p>
+        </div>
+
+        <div class="content">
+            <!-- Tela de Boas-vindas -->
+            <div id="welcome" class="welcome-screen">
+                <h2>Bem-vindo ao Quiz Financeiro!</h2>
+                <p>Responda 10 perguntas sobre situações cotidianas e descubra seu perfil de gestão financeira. Cada escolha revelará como você lida com dinheiro e riscos.</p>
+                
+                <div class="profiles">
+                    <div class="profile-card conservador">
+                        <div class="emoji">🛡️</div>
+                        <h3>Conservador</h3>
+                        <p>Prioriza segurança, evita riscos, pensa no longo prazo</p>
+                    </div>
+                    <div class="profile-card equilibrado">
+                        <div class="emoji">⚖️</div>
+                        <h3>Equilibrado</h3>
+                        <p>Analisa custo-benefício, pondera bem os riscos</p>
+                    </div>
+                    <div class="profile-card arrojado">
+                        <div class="emoji">🚀</div>
+                        <h3>Arrojado</h3>
+                        <p>Assume riscos em busca de maiores ganhos</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="startQuiz()">Começar Quiz</button>
+            </div>
+
+            <!-- Container das Perguntas -->
+            <div id="quiz" class="question-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                
+                <div class="question-number" id="questionNumber">Pergunta 1 de 10</div>
+                <div class="question" id="questionText"></div>
+                
+                <div class="options" id="optionsContainer"></div>
+                
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Próxima Pergunta</button>
+            </div>
+
+            <!-- Tela de Resultado -->
+            <div id="result" class="result-container">
+                <div class="result-emoji" id="resultEmoji"></div>
+                <div class="result-title" id="resultTitle"></div>
+                <div class="result-subtitle" id="resultSubtitle"></div>
+                
+                <div class="result-description" id="resultDescription"></div>
+                
+                <button class="btn restart-btn" onclick="restartQuiz()">Fazer Quiz Novamente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Você recebeu um bônus inesperado. O que faz com o dinheiro?",
+                options: [
+                    { text: "Invisto em renda fixa ou poupança", score: 1 },
+                    { text: "Compro algo que queria e guardo o resto", score: 2 },
+                    { text: "Uso para viajar ou fazer algo ousado", score: 3 }
+                ]
+            },
+            {
+                question: "Está pensando em trocar de celular. Qual sua atitude?",
+                options: [
+                    { text: "Só troco se for estritamente necessário", score: 1 },
+                    { text: "Troco se houver um bom custo-benefício", score: 2 },
+                    { text: "Quero o lançamento, mesmo que custe caro", score: 3 }
+                ]
+            },
+            {
+                question: "Ao fazer compras no mercado:",
+                options: [
+                    { text: "Levo lista e foco no essencial", score: 1 },
+                    { text: "Levo lista, mas permito pequenos extras", score: 2 },
+                    { text: "Compro o que me der vontade no momento", score: 3 }
+                ]
+            },
+            {
+                question: "Seu carro quebrou. O que você faz?",
+                options: [
+                    { text: "Conserto, mesmo que antigo, é mais seguro", score: 1 },
+                    { text: "Avalio se vale mais comprar um usado melhor", score: 2 },
+                    { text: "Aproveito para financiar um novo modelo", score: 3 }
+                ]
+            },
+            {
+                question: "Qual seu comportamento com o cartão de crédito?",
+                options: [
+                    { text: "Evito ao máximo usar", score: 1 },
+                    { text: "Uso com moderação e acompanho a fatura", score: 2 },
+                    { text: "Uso bastante e às vezes parcelo", score: 3 }
+                ]
+            },
+            {
+                question: "Em investimentos, o que mais atrai você?",
+                options: [
+                    { text: "Poupança, CDBs de bancos grandes", score: 1 },
+                    { text: "Fundos, ações de empresas sólidas", score: 2 },
+                    { text: "Criptomoedas, startups, ações voláteis", score: 3 }
+                ]
+            },
+            {
+                question: "Você precisa montar um orçamento. Como faz?",
+                options: [
+                    { text: "Anoto tudo e sigo rigidamente", score: 1 },
+                    { text: "Planejo, mas aceito pequenos desvios", score: 2 },
+                    { text: "Não sou fã de orçamentos fixos", score: 3 }
+                ]
+            },
+            {
+                question: "Você vai viajar com amigos. Qual sua postura?",
+                options: [
+                    { text: "Procuro opções baratas e economizo", score: 1 },
+                    { text: "Divido os custos e controlo os gastos", score: 2 },
+                    { text: "Quero aproveitar tudo, sem pensar muito", score: 3 }
+                ]
+            },
+            {
+                question: "Está pensando em fazer um curso online. O que pesa mais?",
+                options: [
+                    { text: "Preço e retorno financeiro", score: 1 },
+                    { text: "Qualidade do conteúdo e custo-benefício", score: 2 },
+                    { text: "Tema inovador e desafiador, mesmo sendo caro", score: 3 }
+                ]
+            },
+            {
+                question: "Se perder o emprego amanhã, qual sua situação?",
+                options: [
+                    { text: "Tenho reserva e plano de emergência", score: 1 },
+                    { text: "Tenho algum dinheiro guardado e contatos", score: 2 },
+                    { text: "Vou me virar, sempre aparece algo", score: 3 }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let totalScore = 0;
+        let selectedOption = null;
+
+        function startQuiz() {
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('quiz').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Pergunta ${currentQuestion + 1} de ${questions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `<span class="option-letter">${String.fromCharCode(97 + index)})</span>${option.text}`;
+                optionDiv.onclick = () => selectOption(index, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            updateProgressBar();
+            selectedOption = null;
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(index, element) {
+            // Remove seleção anterior
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Adiciona seleção atual
+            element.classList.add('selected');
+            selectedOption = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedOption === null) return;
+
+            totalScore += questions[currentQuestion].options[selectedOption].score;
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResult() {
+            document.getElementById('quiz').classList.remove('active');
+            document.getElementById('result').classList.add('active');
+
+            let profile, emoji, title, subtitle, description;
+
+            if (totalScore <= 15) {
+                profile = 'conservador';
+                emoji = '🛡️';
+                title = 'Perfil Conservador';
+                subtitle = 'Você prioriza segurança e estabilidade financeira';
+                description = `
+                    <h3>Suas características:</h3>
+                    <p>• Prefere investimentos seguros e de baixo risco</p>
+                    <p>• Planeja cuidadosamente antes de gastar</p>
+                    <p>• Tem disciplina para manter reservas de emergência</p>
+                    <p>• Evita dívidas desnecessárias</p>
+                    
+                    <div class="recommendations">
+                        <h4>💡 Recomendações para você:</h4>
+                        <ul>
+                            <li>Continue mantendo sua reserva de emergência</li>
+                            <li>Considere diversificar gradualmente seus investimentos</li>
+                            <li>Estude sobre fundos de investimento conservadores</li>
+                            <li>Livro recomendado: "O Investidor Inteligente" - Benjamin Graham</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (totalScore <= 23) {
+                profile = 'equilibrado';
+                emoji = '⚖️';
+                title = 'Perfil Equilibrado';
+                subtitle = 'Você busca o equilíbrio entre segurança e oportunidades';
+                description = `
+                    <h3>Suas características:</h3>
+                    <p>• Analisa riscos e benefícios antes de decidir</p>
+                    <p>• Consegue equilibrar gastos e poupança</p>
+                    <p>• Está aberto a investimentos moderados</p>
+                    <p>• Planeja, mas permite flexibilidade</p>
+                    
+                    <div class="recommendations">
+                        <h4>💡 Recomendações para você:</h4>
+                        <ul>
+                            <li>Diversifique entre renda fixa e variável</li>
+                            <li>Use a regra 50-30-20 para seu orçamento</li>
+                            <li>Considere fundos multimercado</li>
+                            <li>Livro recomendado: "Pai Rico, Pai Pobre" - Robert Kiyosaki</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                profile = 'arrojado';
+                emoji = '🚀';
+                title = 'Perfil Arrojado';
+                subtitle = 'Você não tem medo de assumir riscos em busca de maiores ganhos';
+                description = `
+                    <h3>Suas características:</h3>
+                    <p>• Está disposto a assumir riscos maiores</p>
+                    <p>• Busca oportunidades de crescimento</p>
+                    <p>• Tem apetite por investimentos inovadores</p>
+                    <p>• Confia na sua capacidade de recuperação</p>
+                    
+                    <div class="recommendations">
+                        <h4>💡 Recomendações para você:</h4>
+                        <ul>
+                            <li>Mantenha pelo menos 6 meses de reserva de emergência</li>
+                            <li>Diversifique mesmo sendo arrojado</li>
+                            <li>Estude sobre ações, FIIs e criptomoedas</li>
+                            <li>Livro recomendado: "O Jeito Peter Lynch de Investir" - Peter Lynch</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultEmoji').textContent = emoji;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultSubtitle').textContent = subtitle;
+            document.getElementById('resultDescription').innerHTML = description;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            totalScore = 0;
+            selectedOption = null;
+            
+            document.getElementById('result').classList.remove('active');
+            document.getElementById('welcome').style.display = 'block';
+            document.getElementById('quiz').classList.remove('active');
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96c0292aa1e7f502',t:'MTc1NDY2ODEzNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
